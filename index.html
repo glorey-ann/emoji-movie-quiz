@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Guess the Movie by Emoji</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --good: #22c55e;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg); color: var(--text);
+      display: flex; align-items: center; justify-content: center;
+    }
+    #app { width: 100%; max-width: 480px; padding: 20px; }
+    .card {
+      background: var(--card); border-radius: 24px;
+      padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.5rem; line-height: 1.2; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+    .counter {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 18px; font-size: 0.85rem; color: var(--muted);
+    }
+    .counter .badge {
+      background: rgba(56,189,248,0.15); color: var(--accent);
+      padding: 6px 12px; border-radius: 999px; font-weight: 700;
+    }
+    .btn {
+      width: 100%; padding: 16px; border: none; border-radius: 16px;
+      font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: transform .08s, opacity .2s;
+      margin: 8px 0; color: white;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+    .btn-secondary { background: rgba(255,255,255,0.08); color: var(--text); }
+    .btn-good { background: var(--good); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .emoji {
+      font-size: 3.4rem; line-height: 1.3; margin: 10px 0 6px; letter-spacing: 6px;
+      min-height: 70px;
+    }
+    .input-wrap { margin: 16px 0; position: relative; }
+    input[type="text"] {
+      width: 100%; padding: 16px; font-size: 1.1rem; border-radius: 16px;
+      border: 2px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2);
+      color: var(--text); outline: none; text-align: center;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    .feedback { min-height: 26px; margin: 12px 0; font-weight: 700; font-size: 1rem; }
+    .feedback.good { color: var(--good); }
+    .feedback.bad { color: var(--bad); }
+    .hint { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+    .result-title { font-size: 1.4rem; margin-bottom: 8px; }
+    .score-big { font-size: 3rem; font-weight: 800; margin: 12px 0; color: var(--accent); }
+    .rank { color: var(--muted); margin-bottom: 20px; }
+    .review { text-align: left; max-height: 280px; overflow-y: auto; margin: 16px 0; padding-right: 4px; }
+    .review-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); gap: 10px; }
+    .review-item:last-child { border-bottom: none; }
+    .review-item .emoji-sm { font-size: 1.3rem; }
+    .review-item .title { font-weight: 600; }
+    .review-item .guess { color: var(--muted); font-size: 0.8rem; }
+    .review-item .status { font-weight: 700; font-size: 0.85rem; white-space: nowrap; }
+    .status.correct { color: var(--good); }
+    .status.wrong { color: var(--bad); }
+    .hidden { display: none; }
+    .small { font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="start-screen" class="card">
+      <h1>🎬 Guess the Movie by Emoji</h1>
+      <p class="subtitle">15 movies, told in emojis. Read the clue and type the movie title.</p>
+      <button id="start-btn" class="btn btn-primary">Start Quiz</button>
+      <p class="small">Spelling doesn't have to be perfect. Tap Hint if you're stuck.</p>
+    </div>
+
+    <div id="quiz-screen" class="card hidden">
+      <div class="counter">
+        <span id="progress">Movie 1 / 15</span>
+        <span class="badge" id="score">Score: 0</span>
+      </div>
+      <div class="emoji" id="emoji"></div>
+      <div class="input-wrap">
+        <input type="text" id="guess" placeholder="Type the movie title..." autocomplete="off" />
+      </div>
+      <button id="submit-btn" class="btn btn-good">Submit Answer</button>
+      <div id="feedback" class="feedback"></div>
+      <p id="hint" class="hint"></p>
+      <div style="display:flex;gap:8px;">
+        <button id="skip-btn" class="btn btn-secondary" style="flex:1;">Skip</button>
+        <button id="hint-btn" class="btn btn-secondary" style="flex:1;">Hint</button>
+      </div>
+    </div>
+
+    <div id="result-screen" class="card hidden">
+      <div class="result-title">Quiz Complete!</div>
+      <div class="score-big" id="final-score">0 / 30</div>
+      <div class="rank" id="rank"></div>
+      <div class="review" id="review"></div>
+      <button id="share-btn" class="btn btn-good">Share My Score</button>
+      <p id="share-status" class="small" style="min-height:16px;"></p>
+      <button id="restart-btn" class="btn btn-primary">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    const movies = [
+      { title: "The Lion King", year: 1994, emoji: "🦁👑" },
+      { title: "Finding Nemo", year: 2003, emoji: "🐠🔍🌊" },
+      { title: "Titanic", year: 1997, emoji: "🚢🧊💔" },
+      { title: "Frozen", year: 2013, emoji: "❄️⛄👭" },
+      { title: "Jaws", year: 1975, emoji: "🦈🏊😱" },
+      { title: "Up", year: 2009, emoji: "🎈🏠👴" },
+      { title: "Toy Story", year: 1995, emoji: "🤠🚀🧸" },
+      { title: "Star Wars", year: 1977, emoji: "⭐️⚔️🚀" },
+      { title: "Harry Potter", year: 2001, emoji: "⚡️🧙🦉" },
+      { title: "Jurassic Park", year: 1993, emoji: "🦖🦕🏝️" },
+      { title: "Spider-Man", year: 2002, emoji: "🕷️🕸️🦸" },
+      { title: "Ratatouille", year: 2007, emoji: "🐀👨‍🍳🍝" },
+      { title: "The Little Mermaid", year: 1989, emoji: "🧜‍♀️🐚🌊" },
+      { title: "Shrek", year: 2001, emoji: "👹🧅🏰" },
+      { title: "Home Alone", year: 1990, emoji: "🏠😱👦" }
+    ];
+
+    const aliases = {
+      "spider man": ["spiderman"],
+      "star wars": ["starwars", "star wars a new hope"],
+      "harry potter": ["harry potter and the sorcerers stone", "harry potter and the philosophers stone"],
+      "the lion king": ["lion king"],
+      "the little mermaid": ["little mermaid"]
+    };
+
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+    let hintUsed = false;
+    let results = [];
+
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const progressEl = document.getElementById('progress');
+    const scoreEl = document.getElementById('score');
+    const emojiEl = document.getElementById('emoji');
+    const guessInput = document.getElementById('guess');
+    const feedbackEl = document.getElementById('feedback');
+    const hintEl = document.getElementById('hint');
+
+    function normalize(s) {
+      return s.toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/\b(the|a|an|and)\b/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function isCorrect(guess, title) {
+      const g = normalize(guess);
+      const t = normalize(title);
+      if (!g) return false;
+      if (g === t) return true;
+      if (t.includes(g) && g.length > 2) return true;
+      if (g.includes(t) && t.length > 2) return true;
+      for (const [key, alts] of Object.entries(aliases)) {
+        const nk = normalize(key);
+        if (t === nk || nk.includes(t) || t.includes(nk)) {
+          if (g === nk) return true;
+          if (alts.some(a => normalize(a) === g)) return true;
+        }
+      }
+      return false;
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function loadQuestion() {
+      answered = false;
+      hintUsed = false;
+      guessInput.value = '';
+      guessInput.disabled = false;
+      guessInput.focus();
+      feedbackEl.textContent = '';
+      feedbackEl.className = 'feedback';
+      hintEl.textContent = '';
+      emojiEl.textContent = movies[currentIndex].emoji;
+      progressEl.textContent = `Movie ${currentIndex + 1} / ${movies.length}`;
+      scoreEl.textContent = `Score: ${score}`;
+    }
+
+    function advance() {
+      currentIndex++;
+      if (currentIndex >= movies.length) showResults();
+      else loadQuestion();
+    }
+
+    function submitAnswer() {
+      if (answered) return;
+      const guess = guessInput.value.trim();
+      if (!guess) return;
+      answered = true;
+      guessInput.disabled = true;
+      const movie = movies[currentIndex];
+      const correct = isCorrect(guess, movie.title);
+      if (correct) {
+        score += hintUsed ? 1 : 2;
+        feedbackEl.textContent = `Correct! ${movie.title} (${movie.year})`;
+        feedbackEl.className = 'feedback good';
+      } else {
+        feedbackEl.textContent = `Wrong. It was ${movie.title} (${movie.year})`;
+        feedbackEl.className = 'feedback bad';
+      }
+      results.push({ title: movie.title, emoji: movie.emoji, correct, guess });
+      scoreEl.textContent = `Score: ${score}`;
+      setTimeout(advance, 1600);
+    }
+
+    function showHint() {
+      if (hintUsed || answered) return;
+      const movie = movies[currentIndex];
+      const words = movie.title.split(' ');
+      const first = words.slice(0, Math.ceil(words.length / 2)).join(' ');
+      hintEl.textContent = `Hint: ${movie.year} · ${words.length} word(s) · starts with "${first}..."`;
+      hintUsed = true;
+    }
+
+    function skip() {
+      if (answered) return;
+      answered = true;
+      const movie = movies[currentIndex];
+      feedbackEl.textContent = `Skipped: ${movie.title} (${movie.year})`;
+      feedbackEl.className = 'feedback bad';
+      results.push({ title: movie.title, emoji: movie.emoji, correct: false, guess: '' });
+      setTimeout(advance, 1300);
+    }
+
+    function showResults() {
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+      const max = movies.length * 2;
+      document.getElementById('final-score').textContent = `${score} / ${max}`;
+      const pct = score / max;
+      let rank = '';
+      if (pct === 1) rank = 'Perfect! Movie buff supreme.';
+      else if (pct >= 0.8) rank = 'Awesome! You really know your movies.';
+      else if (pct >= 0.6) rank = 'Good job!';
+      else if (pct >= 0.4) rank = 'Not bad. Movie night needed.';
+      else rank = 'Time for a film marathon!';
+      document.getElementById('rank').textContent = rank;
+      const review = document.getElementById('review');
+      review.innerHTML = results.map((r, i) => `
+        <div class="review-item">
+          <div>
+            <div class="title"><span class="emoji-sm">${r.emoji}</span> ${r.title}</div>
+            <div class="guess">${r.guess ? `you said "${r.guess}"` : 'skipped'}</div>
+          </div>
+          <div class="status ${r.correct ? 'correct' : 'wrong'}">${r.correct ? 'Correct' : 'Wrong'}</div>
+        </div>
+      `).join('');
+    }
+
+    function shareScore() {
+      const max = movies.length * 2;
+      const correct = results.filter(r => r.correct).length;
+      const text = `🎬 I scored ${score}/${max} (${correct}/${movies.length} movies) on the Emoji Movie Quiz! Can you beat me? ${location.href}`;
+      const statusEl = document.getElementById('share-status');
+      if (navigator.share) {
+        navigator.share({ title: 'Emoji Movie Quiz', text }).then(() => {
+          statusEl.textContent = 'Thanks for sharing!';
+        }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+          statusEl.textContent = 'Score copied - paste it anywhere!';
+        }).catch(() => { statusEl.textContent = text; });
+      } else {
+        statusEl.textContent = text;
+      }
+    }
+
+    function startQuiz() {
+      shuffle(movies);
+      currentIndex = 0;
+      score = 0;
+      results = [];
+      startScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+      loadQuestion();
+    }
+
+    document.getElementById('start-btn').addEventListener('click', startQuiz);
+    document.getElementById('restart-btn').addEventListener('click', startQuiz);
+    document.getElementById('share-btn').addEventListener('click', shareScore);
+    document.getElementById('submit-btn').addEventListener('click', submitAnswer);
+    document.getElementById('hint-btn').addEventListener('click', showHint);
+    document.getElementById('skip-btn').addEventListener('click', skip);
+    guessInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitAnswer(); });
+  </script>
+</body>
+</html>
