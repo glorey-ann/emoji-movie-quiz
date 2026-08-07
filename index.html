@@ -83,7 +83,7 @@
   <div id="app">
     <div id="start-screen" class="card">
       <h1>🎬 Guess the Movie by Emoji</h1>
-      <p class="subtitle">15 movies, told in emojis. Read the clue and type the movie title.</p>
+      <p class="subtitle">15 films from the '90s and 2000s, told in emojis. Intermediate difficulty. Read the clue and type the movie title.</p>
       <button id="start-btn" class="btn btn-primary">Start Quiz</button>
       <p class="small">Spelling doesn't have to be perfect. Tap Hint if you're stuck.</p>
     </div>
@@ -119,29 +119,32 @@
 
   <script>
     const movies = [
-      { title: "The Lion King", year: 1994, emoji: "🦁👑" },
-      { title: "Finding Nemo", year: 2003, emoji: "🐠🔍🌊" },
-      { title: "Titanic", year: 1997, emoji: "🚢🧊💔" },
-      { title: "Frozen", year: 2013, emoji: "❄️⛄👭" },
-      { title: "Jaws", year: 1975, emoji: "🦈🏊😱" },
-      { title: "Up", year: 2009, emoji: "🎈🏠👴" },
-      { title: "Toy Story", year: 1995, emoji: "🤠🚀🧸" },
-      { title: "Star Wars", year: 1977, emoji: "⭐️⚔️🚀" },
-      { title: "Harry Potter", year: 2001, emoji: "⚡️🧙🦉" },
-      { title: "Jurassic Park", year: 1993, emoji: "🦖🦕🏝️" },
-      { title: "Spider-Man", year: 2002, emoji: "🕷️🕸️🦸" },
-      { title: "Ratatouille", year: 2007, emoji: "🐀👨‍🍳🍝" },
-      { title: "The Little Mermaid", year: 1989, emoji: "🧜‍♀️🐚🌊" },
-      { title: "Shrek", year: 2001, emoji: "👹🧅🏰" },
-      { title: "Home Alone", year: 1990, emoji: "🏠😱👦" }
+      { title: "Forrest Gump", year: 1994, emoji: "🏃‍♂️🍫🪶" },
+      { title: "The Matrix", year: 1999, emoji: "🕶️💊🟩" },
+      { title: "Pulp Fiction", year: 1994, emoji: "🍔💼🕺" },
+      { title: "Gladiator", year: 2000, emoji: "⚔️🛡️🏛️" },
+      { title: "The Sixth Sense", year: 1999, emoji: "👦👻🔮" },
+      { title: "Fight Club", year: 1999, emoji: "👊🧼🩸" },
+      { title: "The Lord of the Rings", year: 2001, emoji: "💍🌋🧝‍♂️" },
+      { title: "Pirates of the Caribbean", year: 2003, emoji: "🏴‍☠️⚓🧭" },
+      { title: "Cast Away", year: 2000, emoji: "🏝️🏐✈️" },
+      { title: "Kill Bill", year: 2003, emoji: "👰🗡️💛" },
+      { title: "The Dark Knight", year: 2008, emoji: "🦇🃏🌃" },
+      { title: "Slumdog Millionaire", year: 2008, emoji: "🇮🇳💰❓" },
+      { title: "The Mummy", year: 1999, emoji: "🧟🏜️📜" },
+      { title: "Ocean's Eleven", year: 2001, emoji: "🎰💰🕶️" },
+      { title: "American Beauty", year: 1999, emoji: "🌹🛁🏡" }
     ];
 
     const aliases = {
-      "spider man": ["spiderman"],
-      "star wars": ["starwars", "star wars a new hope"],
-      "harry potter": ["harry potter and the sorcerers stone", "harry potter and the philosophers stone"],
-      "the lion king": ["lion king"],
-      "the little mermaid": ["little mermaid"]
+      "the matrix": ["matrix"],
+      "the lord of the rings": ["lotr", "the fellowship of the ring", "lord of the rings the fellowship of the ring"],
+      "the sixth sense": ["6th sense"],
+      "oceans eleven": ["oceans 11", "ocean's 11"],
+      "cast away": ["castaway"],
+      "forrest gump": ["forest gump"],
+      "pirates of the caribbean": ["pirates of the caribbean the curse of the black pearl", "potc"],
+      "the dark knight": ["batman the dark knight"]
     };
 
     let currentIndex = 0;
@@ -240,8 +243,7 @@
       if (hintUsed || answered) return;
       const movie = movies[currentIndex];
       const words = movie.title.split(' ');
-      const first = words.slice(0, Math.ceil(words.length / 2)).join(' ');
-      hintEl.textContent = `Hint: ${movie.year} · ${words.length} word(s) · starts with "${first}..."`;
+      hintEl.textContent = `Hint: released ${movie.year} · ${words.length} word(s) · starts with "${movie.title[0]}"`;
       hintUsed = true;
     }
 
